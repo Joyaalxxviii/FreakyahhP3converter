@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Straight Up MP3</title>
+<meta name="claude:search" content="A video to MP3 converter that runs in the browser. Drop in MP4, MOV or WebM files, pick a quality, then play and save the MP3s. A big silver chrome cassette on a black page is the drop zone, and its reels wind as the file converts. Also known as an mp4 to mp3 converter or audio extractor.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=Unbounded:wght@800&display=swap">
+<style>
+:root{--bg:#0b0b0d;--ink:#e9eaee;--line:#8d9099;--paper:#1a1b1f;--silver:linear-gradient(135deg,#f7f8fa 0%,#b4b8c0 38%,#eef0f3 55%,#8f949e 100%)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:17px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1{font:800 clamp(32px,6vw,52px)/1.05 Unbounded,Outfit,sans-serif;margin:0;width:fit-content;background:var(--silver);-webkit-background-clip:text;background-clip:text;color:transparent}
+main,footer{max-width:820px;margin:auto;padding:28px max(16px,4vw)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<main>
+<style>
+.intro{margin:10px 0 22px;max-width:34em}
+#deck{display:block;cursor:pointer;position:relative;transition:transform .18s}
+#deck.over{transform:scale(1.02) rotate(-.6deg)}
+#deck svg{display:block;width:100%;height:auto}
+#file{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#deck:focus-within{outline:3px solid #fff;outline-offset:6px;border-radius:24px}
+.spin{transform-box:fill-box;transform-origin:center}
+.go .spin{animation:s 1.6s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
+#status{min-height:1.5em;margin:16px 0;font-weight:600}
+</style>
+<h1>Straight Up MP3</h1>
+<p class="intro">Drop a video in, get the audio out. It converts right here on your device, so your files never get uploaded.</p>
+<div id="deck">
+<svg viewBox="0 0 800 490" aria-hidden="true">
+<defs><linearGradient id="sv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f8fa"/><stop offset=".3" stop-color="#a9adb6"/><stop offset=".5" stop-color="#eceef1"/><stop offset=".75" stop-color="#868b95"/><stop offset="1" stop-color="#c9ccd3"/></linearGradient><linearGradient id="sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c818b"/><stop offset=".5" stop-color="#eef0f3"/><stop offset="1" stop-color="#7c818b"/></linearGradient></defs>
+<rect x="14" y="20" width="780" height="466" rx="30" fill="#26272c"/>
+<rect x="6" y="6" width="780" height="466" rx="30" fill="url(#sv)"/>
+<rect x="16" y="16" width="760" height="446" rx="22" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3"/>
+<g fill="#4b4e56"><circle cx="38" cy="38" r="8"/><circle cx="754" cy="38" r="8"/><circle cx="38" cy="440" r="8"/><circle cx="754" cy="440" r="8"/></g>
+<rect x="62" y="48" width="668" height="308" rx="16" fill="#131417"/>
+<path d="M62 292h668v48a16 16 0 0 1-16 16H78a16 16 0 0 1-16-16z" fill="url(#sh)"/>
+<path d="M62 278h668v5H62z" fill="url(#sh)"/>
+<path d="M96 116h600" stroke="#c9ccd3" stroke-width="2" opacity=".3"/>
+<text id="lab" x="396" y="102" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="600" font-size="33" fill="#eef0f3">Drop videos here, or tap to pick</text>
+<rect x="166" y="138" width="460" height="172" rx="86" fill="#050506"/>
+<clipPath id="win"><rect x="176" y="148" width="440" height="152" rx="76"/></clipPath>
+<g clip-path="url(#win)"><rect x="176" y="148" width="440" height="152" fill="#34363d"/>
+<circle id="rl" cx="272" cy="224" r="112" fill="#0b0b0d"/><circle id="rr" cx="520" cy="224" r="50" fill="#0b0b0d"/></g>
+<g id="hubs"></g>
+<text x="96" y="340" font-family="Unbounded,sans-serif" font-weight="800" font-size="24" fill="#0b0b0d">MP4</text>
+<text id="pct" x="696" y="340" text-anchor="end" font-family="Unbounded,sans-serif" font-weight="800" font-size="24" fill="#0b0b0d">MP3</text>
+<path d="M170 472l28-88h396l28 88z" fill="#5d616b" fill-opacity=".55"/>
+<g fill="#0b0b0d"><circle cx="250" cy="436" r="13"/><circle cx="542" cy="436" r="13"/><rect x="318" y="424" width="24" height="24" rx="4"/><rect x="450" y="424" width="24" height="24" rx="4"/></g>
+</svg>
+<input id="file" type="file" multiple accept="video/*,audio/*,.mp4,.mov,.m4v,.webm,.m4a" aria-label="Pick videos to convert">
+</div>
+<p id="status" role="status"></p>
+<style>
+fieldset{border:0;padding:0;margin:0 0 26px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+legend{float:left;font-weight:600;margin-right:8px}
+.q{position:relative}.q input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.q span{display:block;padding:9px 16px;min-height:44px;border:2px solid var(--line);border-radius:22px}
+.q input:checked+span{background:var(--silver);border-color:#d5d8de;color:#0b0b0d}
+.q input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+ul{list-style:none;margin:0;padding:0}
+li{background:var(--paper);border:1px solid #3a3c43;border-radius:14px;padding:16px;margin-bottom:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center}
+li b{overflow-wrap:anywhere;line-height:1.3}li small{font-size:15px;grid-column:1}
+li audio{grid-column:1/-1;width:100%;margin-top:8px}
+button{font:600 17px Outfit,sans-serif;min-height:44px;padding:8px 20px;border:0;border-radius:22px;background:var(--silver);color:#0b0b0d;cursor:pointer;grid-column:2;grid-row:1/3}
+button:hover{filter:brightness(1.12)}
+footer{border-top:1px solid #3a3c43;font-size:16px}footer p{margin:0 0 8px;max-width:60ch}
+</style>
+<fieldset id="qual"><legend>Quality</legend>
+<label class="q"><input type="radio" name="q" id="q128" value="128"><span>Small, 128</span></label>
+<label class="q"><input type="radio" name="q" id="q192" value="192" checked><span>Good, 192</span></label>
+<label class="q"><input type="radio" name="q" id="q320" value="320"><span>Best, 320 kbps</span></label>
+</fieldset>
+<ul id="list"></ul>
+</main>
+<footer><p>Works with MP4, MOV, WebM and most audio files your browser can play. Really long videos (over an hour or so) can run out of memory.</p>
+<p>Got a YouTube link? This takes files, not links. If it's your own upload, download the MP4 from YouTube Studio and drop it in.</p></footer>
+<script src="lame.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),deck=$('deck'),file=$('file');
+$('hubs').innerHTML=[272,520].map(x=>`<g class="spin"><circle cx="${x}" cy="224" r="38" fill="url(#sv)"/>${[0,60,120,180,240,300].map(a=>`<rect x="${x-5}" y="190" width="10" height="16" fill="#0b0b0d" transform="rotate(${a} ${x} 224)"/>`).join('')}<circle cx="${x}" cy="224" r="15" fill="#0b0b0d"/></g>`).join('');
+const say=t=>$('status').textContent=t;
+const wind=p=>{const r=f=>Math.sqrt(2500+(12544-2500)*f);$('rl').setAttribute('r',r(1-p));$('rr').setAttribute('r',r(p))};
+const label=t=>$('lab').textContent=t.length>34?t.slice(0,22)+'…'+t.slice(-10):t;
+const mb=n=>n<1e6?Math.max(1,Math.round(n/1e3))+' KB':(n/1e6).toFixed(1)+' MB';
+const time=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+// MessageChannel keeps going at full speed in a background tab, unlike setTimeout
+const ch=new MessageChannel();let wake;ch.port1.onmessage=()=>wake();
+const rest=()=>new Promise(r=>{wake=r;ch.port2.postMessage(0)});
+
+try{const q=localStorage.getItem('sump3-q');if(['128','192','320'].includes(q))$('q'+q).checked=true}catch{}
+$('qual').onchange=e=>{try{localStorage.setItem('sump3-q',e.target.value)}catch{}};
+
+let downloads=null;
+if(window.claude?.use)window.claude.use('downloads').then(d=>downloads=d,()=>{});
+async function save(blob,name){
+  if(downloads){
+    try{await downloads.save({filename:name,data:blob});say('Saved '+name)}
+    catch{say("That didn't save. Hit Save MP3 again and accept the download.")}
+  }else if(window.claude){say("Downloads aren't available in this view. Try opening the page in its own tab.")}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+}
+
+async function convert(f,rate,onP){
+  const raw=await f.arrayBuffer();
+  const buf=await new OfflineAudioContext(2,1,44100).decodeAudioData(raw);
+  const chans=Math.min(2,buf.numberOfChannels),enc=new lamejs.Mp3Encoder(chans,buf.sampleRate,rate);
+  const src=[...Array(chans)].map((_,c)=>buf.getChannelData(c)),N=1152,out=[];
+  const pcm=src.map(()=>new Int16Array(N));let last=performance.now();
+  for(let i=0;i<buf.length;i+=N){
+    const n=Math.min(N,buf.length-i);
+    for(let c=0;c<chans;c++)for(let k=0;k<n;k++){const v=Math.max(-1,Math.min(1,src[c][i+k]));pcm[c][k]=v*32767}
+    const b=enc.encodeBuffer(...pcm.map(p=>n<N?p.subarray(0,n):p));
+    if(b.length)out.push(new Uint8Array(b));
+    if(performance.now()-last>30){onP(i/buf.length);await rest();last=performance.now()}
+  }
+  const end=enc.flush();if(end.length)out.push(new Uint8Array(end));
+  return{blob:new Blob(out,{type:'audio/mpeg'}),dur:buf.duration};
+}
+
+function row(f,r,rate){
+  const li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('small');
+  const name=f.name.replace(/\.[^.]+$/,'')+'.mp3';
+  b.textContent=name;s.textContent=`${time(r.dur)}, ${mb(r.blob.size)}, ${rate} kbps`;
+  const btn=document.createElement('button');btn.textContent='Save MP3';btn.setAttribute('aria-label','Save '+name);btn.onclick=()=>save(r.blob,name);
+  const au=document.createElement('audio');au.controls=true;au.src=URL.createObjectURL(r.blob);
+  li.append(b,s,btn,au);$('list').prepend(li);
+}
+
+const queue=[];let busy=false;
+async function run(){
+  if(busy)return;busy=true;deck.classList.add('go');let ok=0;const bad=[];
+  while(queue.length){
+    const f=queue.shift(),rate=+document.querySelector('[name=q]:checked').value;
+    label(f.name);wind(0);$('pct').textContent='0%';
+    say('Reading '+f.name+(queue.length?`, ${queue.length} more after this`:''));
+    try{
+      const r=await convert(f,rate,p=>{wind(p);$('pct').textContent=Math.round(p*100)+'%'});
+      wind(1);row(f,r,rate);ok++;
+    }catch(e){console.error(e);bad.push(f.name)}
+  }
+  busy=false;deck.classList.remove('go');$('pct').textContent='MP3';
+  label('Drop another one');if(!ok)wind(0);
+  say([ok&&(ok>1?ok+' MP3s ready below.':'Your MP3 is ready below.'),bad.length&&`Couldn't get audio from ${bad.join(', ')}. It may have no sound, be too long, or use a format this browser can't read.`].filter(Boolean).join(' '));
+}
+const add=fs=>{if(fs.length){queue.push(...fs);run()}};
+file.onchange=()=>{add([...file.files]);file.value=''};
+addEventListener('dragover',e=>{e.preventDefault();deck.classList.add('over')});
+addEventListener('dragleave',e=>{if(!e.relatedTarget)deck.classList.remove('over')});
+const link=()=>say("Links won't work here, only files. Get the video as an MP4 first, then drop it in.");
+addEventListener('drop',e=>{e.preventDefault();deck.classList.remove('over');const f=[...e.dataTransfer.files];f.length?add(f):link()});
+addEventListener('paste',e=>{const f=[...e.clipboardData.files];if(f.length)add(f);else if(/^https?:/i.test(e.clipboardData.getData('text').trim()))link()});
+}
+</script>
+</body></html>
